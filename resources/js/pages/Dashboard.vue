@@ -1,0 +1,33 @@
+<script setup lang="ts">
+import AppLayout from '@/layouts/AppLayout.vue';
+import { dashboard } from '@/routes';
+import { type BreadcrumbItem } from '@/types';
+import { Head } from '@inertiajs/vue3';
+
+const breadcrumbs: BreadcrumbItem[] = [
+    {
+        title: 'Dashboard',
+        href: dashboard().url,
+    },
+];
+
+const data = defineProps({
+    user: Object
+})
+
+</script>
+
+<template>
+    <Head title="Dashboard" />
+
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <div
+            class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4"
+        >
+        <div class="w-full bg-green-600 p-4 text-white rounded-md">
+            <span class="font-bold text-md">Welcome, {{ data?.user?.name }}</span>
+            <p class="text-sm font-light">You have successfully logged in.</p>
+        </div>
+        </div>
+    </AppLayout>
+</template>
