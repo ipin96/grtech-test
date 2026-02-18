@@ -20,7 +20,7 @@ const data = defineProps({
 })
 
 const options = computed(() => {
-    if(Array.isArray(data.companies) && data.companies.length > 0){
+    if (Array.isArray(data.companies) && data.companies.length > 0) {
         return data.companies.map((company: any) => ({
             value: company.id,
             label: company.name
@@ -30,7 +30,7 @@ const options = computed(() => {
 })
 
 const filterOption = (input: string, option: any) => {
-  return option.value.toLowerCase().indexOf(input.toLowerCase()) >= 0;
+    return option.value.toLowerCase().indexOf(input.toLowerCase()) >= 0;
 };
 
 const handleSelectChange = (value: any) => {
@@ -125,6 +125,11 @@ const columns = [
         dataIndex: 'phone',
     },
     {
+        title: 'Date Entry',
+        dataIndex: 'created_at',
+        key: 'created_at',
+    },
+    {
         title: 'Action',
         key: 'action',
     },
@@ -160,8 +165,8 @@ const onSubmit = () => {
     formData.append('email', form.email ?? '');
     formData.append('phone', form.phone ?? '');
     formData.append('company_id', form.company_id ?? '');
-    
-    if(editId.value){
+
+    if (editId.value) {
         formData.append('_method', 'PUT');
     }
 
@@ -244,14 +249,115 @@ const onDetail = (record: any) => {
     companyemail.value = record.company?.email
     companywebsite.value = record.company?.website
 }
+
+const formatDate = (dateString: string): string => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // Bulan dimulai dari 0
+    const year = date.getFullYear();
+
+    return `${day}-${month}-${year}`;
+};
+
+const filter = ref({
+    first_name: '',
+    last_name: '',
+    email: '',
+    company_id: null,
+    start_date: '',
+    end_date: ''
+});
+
+const applyFilters = () => {
+    router.get(
+        route('employee.index'),
+        {
+            ...filter.value,
+            search: search.value,
+            page: 1
+        },
+        {
+            preserveState: true,
+            replace: true,
+            preserveScroll: true,
+        }
+    );
+};
+
+const resetFilters = () => {
+    filter.value = {
+        first_name: '',
+        last_name: '',
+        email: '',
+        company_id: null,
+        start_date: '',
+        end_date: ''
+    };
+    search.value = '';
+    
+    router.get(route('employee.index'), {}, {
+        replace: true,
+        preserveState: false
+    });
+};
 </script>
 
 <template>
 
     <Head title="Employee" />
 
+
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col rounded-xl p-4">
+            <a-row :gutter="[16, 16]">
+                <a-col :xs="24" :md="12" :lg="8">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">First Name</label>
+                    <a-input v-model:value="filter.first_name" placeholder="First Name" allow-clear
+                        @keyup="applyFilters" />
+                </a-col>
+
+                <a-col :xs="24" :md="12" :lg="8">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">Last Name</label>
+                    <a-input v-model:value="filter.last_name" placeholder="Last Name" allow-clear
+                        @keyup="applyFilters" />
+                </a-col>
+
+                <a-col :xs="24" :md="12" :lg="8">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">Email</label>
+                    <a-input v-model:value="filter.email" placeholder="Email Address" allow-clear
+                        @keyup="applyFilters" />
+                </a-col>
+
+                <a-col :xs="24" :md="12" :lg="8">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">Company</label>
+                    <a-select v-model:value="filter.company_id" show-search placeholder="Filter by company"
+                        class="w-full" :options="options" :filter-option="filterOption" allow-clear
+                        @change="applyFilters" />
+                </a-col>
+
+                <a-col :xs="24" :md="12" :lg="8">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">Start Date</label>
+                    <a-date-picker v-model:value="filter.start_date" value-format="YYYY-MM-DD" class="w-full"
+                        @change="applyFilters" />
+                </a-col>
+
+                <a-col :xs="24" :md="12" :lg="8">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">End Date</label>
+                    <a-date-picker v-model:value="filter.end_date" value-format="YYYY-MM-DD" class="w-full"
+                        @change="applyFilters" />
+                </a-col>
+            </a-row>
+
+            <div class="mt-4 flex justify-end">
+                <a-button @click="resetFilters">
+                    Reset Filter
+                </a-button>
+            </div>
+        </div>
         <div class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
+
             <div class="flex w-full flex-row justify-between">
                 <button type="button" @click="openModal"
                     class="flex w-24 items-center justify-center rounded-md bg-teal-400 text-sm font-semibold text-white transition-colors hover:bg-teal-600">
@@ -280,6 +386,9 @@ const onDetail = (record: any) => {
                     </template>
                     <template v-else-if="column.key === 'fullname'">
                         {{ record.first_name }} {{ record.last_name }}
+                    </template>
+                    <template v-else-if="column.key === 'created_at'">
+                        {{ formatDate(record.created_at) }}
                     </template>
                     <template v-else-if="column.key === 'action'">
                         <div class="flex justify-center items-center">

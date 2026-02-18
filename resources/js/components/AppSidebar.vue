@@ -33,6 +33,11 @@ const mainNavItems: NavItem[] = [
         href: '/employee',
         icon: Users,
     },
+    {
+        title: 'Quote Daily',
+        href: '/quote-daily',
+        icon: BookOpen,
+    },
 ];
 
 // const footerNavItems: NavItem[] = [
